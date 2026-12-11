@@ -4,10 +4,15 @@ A multi-agent emergency response simulation for **Delhi and Gurugram**. Fire tru
 and police leave a base at Connaught Place, drive **real road routes**, and recover when a road
 closes under them. Built for CSE3705 (Artificial Intelligence).
 
+[![Live demo](https://img.shields.io/badge/Live_demo-aegis--emergency--sim.onrender.com-46E3B7?logo=render&logoColor=white)](https://aegis-emergency-sim.onrender.com/)
+[![CI](https://github.com/vkamboj07/aegis-emergency-sim/actions/workflows/ci.yml/badge.svg)](https://github.com/vkamboj07/aegis-emergency-sim/actions/workflows/ci.yml)
+
+**Try it live: https://aegis-emergency-sim.onrender.com/**
+(free hosting sleeps when idle, so the first visit can take about a minute to wake up)
+
 ## Run it
 
 ```powershell
-cd Aegis
 pip install -r requirements.txt
 python -m aegis.api            # then open http://localhost:8000
 ```
