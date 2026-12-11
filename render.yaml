@@ -1,0 +1,23 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# In Render: New > Blueprint > pick this repo. Redeploys on every push to main.
+services:
+  - type: web
+    name: aegis-emergency-sim
+    runtime: docker
+    plan: free
+    region: singapore              # closest Render region to Delhi
+    branch: main
+    autoDeploy: true
+    healthCheckPath: /healthz
+    envVars:
+      # Render sets PORT itself; the image already trusts its proxy for client IPs.
+      - key: AEGIS_MAX_SESSIONS
+        value: "30"                # free instance has 512 MB
+      - key: AEGIS_SESSION_TTL_S
+        value: "1800"
+      - key: AEGIS_SESSION_CREATE_PER_MIN
+        value: "10"
+      - key: AEGIS_ENABLE_CLOUD_LLM
+        value: "false"
+      - key: AEGIS_LOG_LEVEL
+        value: info

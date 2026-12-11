@@ -39,7 +39,12 @@ docker build -t aegis .
 docker run -p 8000:8000 aegis
 ```
 
-Any container host works (Render, Fly.io, Cloud Run, a VM). Settings are environment variables,
+**Render (free):** `render.yaml` is a Render Blueprint. In the Render dashboard choose
+*New → Blueprint*, pick this repository, and apply. Render builds the Dockerfile, checks
+`/healthz`, and redeploys on every push to `main`. Free instances sleep after 15 minutes idle,
+so the first visit afterwards takes about a minute and open simulations start over.
+
+Any other container host works too (Fly.io, Cloud Run, a VM). Settings are environment variables,
 all listed in `.env.example`. The ones that matter:
 
 | Variable | Default | Meaning |
