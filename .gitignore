@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+results/*.png
+
+# Private study material: keep off GitHub
+docs/VIVA_GUIDE.md
+docs/VIVA_GUIDE.docx
+
+# Local environments and secrets
+.venv/
+venv/
+.env
+*.egg-info/
+build/
+dist/

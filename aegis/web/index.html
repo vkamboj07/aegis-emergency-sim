@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AEGIS Control Centre</title>
+<meta name="description" content="AI-based multi-agent emergency response simulation: route racing, CSP allocation, knowledge rules and replanning over 14 north-Indian cities.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🚒</text></svg>">
+<link rel="stylesheet" href="style.css?v=23">
+</head>
+<body>
+<div id="boot" class="boot">
+  <div class="boot-card">
+    <h1>AEGIS</h1>
+    <p id="boot-msg">Starting a simulation…</p>
+    <button id="boot-retry" class="btn primary" hidden>Try again</button>
+  </div>
+</div>
+
+<main id="app" hidden>
+  <!-- ---- map ------------------------------------------------------ -->
+  <section class="map-pane">
+    <div id="tiles" class="tiles"></div>
+    <canvas id="map" aria-label="Emergency response map"></canvas>
+
+    <div class="map-legend card">
+      <span class="key"><i class="swatch road"></i>highway</span>
+      <span class="key"><i class="swatch closed"></i>closed</span>
+      <span class="key"><i class="swatch active"></i>waiting</span>
+      <span class="key"><i class="swatch assigned"></i>assigned</span>
+    </div>
+
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+    <button id="lab-toggle" class="lab-toggle" type="button">Under the hood ▴</button>
+    <section id="lab" class="lab" hidden>
+      <nav id="lab-tabs" class="lab-tabs"></nav>
+      <div id="lab-body" class="lab-body"></div>
+    </section>
+    <p class="map-hint">Click a city to select it · click a vehicle to select it ·
+      right-click a road to close or reopen it</p>
+    <div id="tooltip" class="tooltip" hidden></div>
+  </section>
+
+  <!-- ---- control panel ------------------------------------------- -->
+  <aside class="panel">
+    <header class="panel-head">
+      <div>
+        <h1>AEGIS</h1>
+        <p class="subtitle">Emergency response · Delhi &amp; Gurugram</p>
+      </div>
+      <div class="head-right">
+        <span id="clock" class="clock">t = 0.0 h</span>
+      </div>
+    </header>
+
+    <section class="hero">
+      <form id="scenario-form" class="row">
+        <select id="reader" class="reader" aria-label="reader">
+          <option value="rules">Rules reader</option>
+          <option value="local">Local AI</option>
+        </select>
+        <input id="scenario" class="grow" type="text" maxlength="240" autocomplete="off"
+               placeholder="Describe an emergency, e.g. Fire at Cyber City, 80 people">
+        <button class="btn primary" type="submit">Simulate</button>
+      </form>
+      <div class="examples">
+        <button class="chip" type="button" data-example="Fire at Cyber City, 80 people.">Fire at Cyber City</button>
+        <button class="chip" type="button" data-example="Medical emergency at AIIMS with 120 people.">Medical at AIIMS</button>
+        <button class="chip" type="button" data-example="Fire at IGI Airport T3, 200 people. At 1 hour the IGI Airport T3-Mahipalpur road closes.">Fire + road closure</button>
+        <button class="chip" type="button" data-example="Medical at Saket Max Hospital, 60 people. Fire at Cyber City, 90 people at 0.5 hours.">Two incidents</button>
+      </div>
+      <div class="row between">
+        <button id="scenario-preview" class="link" type="button">Preview what the engine understood</button>
+        <span id="llm-status" class="lab-small"></span>
+      </div>
+      <div id="scenario-preview-out" class="preview" hidden></div>
+    </section>
+
+    <section>
+      <h2>Dispatch</h2>
+      <div class="grid2">
+        <label>Type<select id="kind"></select></label>
+        <label>Location<select id="location"></select></label>
+        <label>Severity <output id="sev-out">3</output>
+          <input id="severity" type="range" min="1" max="5" step="1" value="3"></label>
+        <label>People <output id="ppl-out">40</output>
+          <input id="people" type="range" min="10" max="500" step="10" value="40"></label>
+      </div>
+      <button id="report" class="btn primary wide">Dispatch now</button>
+    </section>
+
+    <section>
+      <div class="row between">
+        <h2>Simulation</h2>
+        <div class="sim-controls">
+          <button id="pause" class="btn small">Pause</button>
+          <button id="slower" class="btn small" aria-label="slower">−</button>
+          <output id="speed-out" class="speed">1x</output>
+          <button id="faster" class="btn small" aria-label="faster">+</button>
+          <button id="reset" class="btn small">Reset</button>
+          <button id="demo" class="btn small primary">Demo</button>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Incidents <span class="note">most urgent first</span></h2>
+      <ol id="queue" class="queue"><li class="empty">No open incidents.</li></ol>
+    </section>
+
+    <section>
+      <h2>Fleet <span class="note">right-click a road on the map to close it</span></h2>
+      <ul id="fleet" class="fleet"></ul>
+      <div class="row">
+        <select id="vehicle" class="grow" aria-label="vehicle"></select>
+        <button id="close-ahead" class="btn small danger" disabled>Close road ahead</button>
+        <button id="breakdown" class="btn small danger" disabled>Break down</button>
+      </div>
+      <div id="decision" class="decision" hidden>
+        <div class="decision-head">
+          <strong id="decision-title"></strong>
+          <span id="decision-algo" class="pill"></span>
+        </div>
+        <p id="decision-reason" class="decision-reason"></p>
+        <table class="live-table compact">
+          <thead><tr><th>Search</th><th>Distance</th><th>Nodes searched</th></tr></thead>
+          <tbody id="decision-rows"></tbody>
+        </table>
+        <p id="decision-note" class="hint"></p>
+      </div>
+      <p id="decision-empty" class="hint">Select a vehicle that is driving to see why it takes its route.</p>
+    </section>
+
+    <details class="log-section" open>
+      <summary><h2>Decision log</h2><span id="csp-note" class="note"></span></summary>
+      <ul id="log" class="log"></ul>
+    </details>
+  </aside>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="app.js?v=23"></script>
+<script src="lab.js?v=24"></script>
+</body>
+</html>

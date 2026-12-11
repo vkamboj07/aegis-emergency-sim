@@ -1,0 +1,59 @@
+{
+  "delhi_showcase": {
+    "description": "Three emergencies. Mid-run the road under Fire Truck 1 closes: it makes a U-turn and plans a new route. Then an ambulance breaks down on the way and another is sent.",
+    "events": [
+      {
+        "time": 0.0,
+        "type": "new_incident",
+        "incident_type": "Medical",
+        "location": "Medanta Gurugram",
+        "severity": 4,
+        "people": 120
+      },
+      {
+        "time": 0.0,
+        "type": "new_incident",
+        "incident_type": "Fire",
+        "location": "Cyber City",
+        "severity": 3,
+        "people": 80
+      },
+      {
+        "time": 0.15,
+        "type": "closure_ahead",
+        "vehicle": "Fire Truck 1"
+      },
+      {
+        "time": 0.3,
+        "type": "vehicle_breakdown",
+        "vehicle": "Ambulance 1"
+      },
+      {
+        "time": 1.0,
+        "type": "new_incident",
+        "incident_type": "Accident",
+        "location": "India Gate",
+        "severity": 2,
+        "people": 30
+      }
+    ]
+  },
+  "delhi_u_turn": {
+    "description": "One fire at Dwarka Sector 21. The road under the truck closes while it is driving, so it turns around and finds another way.",
+    "events": [
+      {
+        "time": 0.0,
+        "type": "new_incident",
+        "incident_type": "Fire",
+        "location": "Dwarka Sector 21",
+        "severity": 3,
+        "people": 60
+      },
+      {
+        "time": 0.1,
+        "type": "closure_ahead",
+        "vehicle": "Fire Truck 1"
+      }
+    ]
+  }
+}
